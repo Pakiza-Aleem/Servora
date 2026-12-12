@@ -54,7 +54,7 @@ const parse = (txt) => txt.split('\n').map((l) => l.trim()).filter(Boolean).map(
   return { name: head.replace('*', '').trim(), required, options: rest.split(',').map((o) => o.trim()).filter(Boolean).map((o) => { const [name, p] = o.split('='); return { name: name.trim(), price: +p || 0 }; }) };
 });
 export default function Menu() {
-  const { money } = useAuth();
+  const { money, isDemo } = useAuth();
   const [data, setData] = useState({ items: [], categories: [] }); const [q, setQ] = useState(''); const [err, setErr] = useState(''); const [edit, setEdit] = useState(null); const [newCat, setNewCat] = useState('');
   const [imageFile, setImageFile] = useState(null);
   const [filePreview, setFilePreview] = useState('');
@@ -101,13 +101,13 @@ export default function Menu() {
     setEdit(null);
   }));
   return (
-    <div className="page"><div className="page-head"><h1 className="serif">Menu</h1><div className="inline"><input placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" /><button className="btn" onClick={() => open()}>New item</button></div></div><Alert error={err} />
-      <form className="card form-row" onSubmit={(e) => { e.preventDefault(); act(async () => { await api.post('/categories', { name: newCat }); setNewCat(''); }); }}><input required placeholder="New category name" value={newCat} onChange={(e) => setNewCat(e.target.value)} /><button className="btn btn--ghost">Add category</button></form>
+    <div className="page"><div className="page-head"><h1 className="serif">Menu</h1><div className="inline"><input placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />{!isDemo && <button className="btn" onClick={() => open()}>New item</button>}</div></div><Alert error={err} />
+      {!isDemo && <form className="card form-row" onSubmit={(e) => { e.preventDefault(); act(async () => { await api.post('/categories', { name: newCat }); setNewCat(''); }); }}><input required placeholder="New category name" value={newCat} onChange={(e) => setNewCat(e.target.value)} /><button className="btn btn--ghost">Add category</button></form>}
       <div className="table-wrap"><table className="table"><thead><tr><th>Item</th><th>Category</th><th>Station</th><th>Price</th><th>Status</th><th></th></tr></thead><tbody>
         {data.items.filter((i) => i.name.toLowerCase().includes(q.toLowerCase())).map((i) => (
           <tr key={i._id}><td data-label="Item">{i.name}</td><td data-label="Category">{i.category?.name}</td><td data-label="Station">{i.station}</td><td data-label="Price" className="num">{money(i.price)}</td>
             <td data-label="Status"><Badge status={!i.active ? 'archived' : i.available ? 'available' : 'unavailable'} /></td>
-            <td className="actions">{i.active && <><button className="btn btn--ghost" onClick={() => open(i)}>Edit</button><button className="btn btn--ghost" onClick={() => act(() => api.patch(`/menu/${i._id}`, { available: !i.available }))}>{i.available ? 'Mark unavailable' : 'Mark available'}</button><button className="btn btn--ghost" onClick={() => window.confirm('Archive this item?') && act(() => api.delete(`/menu/${i._id}`))}>Archive</button></>}</td></tr>))}
+            <td className="actions">{!isDemo && i.active && <><button className="btn btn--ghost" onClick={() => open(i)}>Edit</button><button className="btn btn--ghost" onClick={() => act(() => api.patch(`/menu/${i._id}`, { available: !i.available }))}>{i.available ? 'Mark unavailable' : 'Mark available'}</button><button className="btn btn--ghost" onClick={() => window.confirm('Archive this item?') && act(() => api.delete(`/menu/${i._id}`))}>Archive</button></>}</td></tr>))}
       </tbody></table></div>
       {edit && <div className="modal-wrap" role="dialog" aria-modal="true"><form className="modal" onSubmit={save}><h3>{edit._id ? 'Edit item' : 'New item'}</h3>
         <label className="field">Name<input {...register('name', { required: true })} /></label>

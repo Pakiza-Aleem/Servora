@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { Alert } from '../components/ui.jsx';
 import '../styles/settings.css';
 export default function Settings() {
-  const { restaurant, user, refresh } = useAuth(); const ro = user.role !== 'owner';
+  const { restaurant, user, refresh, isDemo } = useAuth(); const ro = user.role !== 'owner' || isDemo;
   const { register, handleSubmit } = useForm({ defaultValues: { ...restaurant, paymentMethods: restaurant.paymentMethods || [] } });
   const [msg, setMsg] = useState(''); const [err, setErr] = useState(''); const [tables, setTables] = useState([]);
   const tbl = useForm({ defaultValues: { seats: 4 } });
@@ -16,7 +16,7 @@ export default function Settings() {
   });
   const addTable = tbl.handleSubmit(async (v) => { try { await api.post('/tables', { number: +v.number, seats: +v.seats }); tbl.reset({ seats: 4 }); loadTables(); } catch (e) { setErr(errMsg(e)); } });
   return (
-    <div className="page settings-page"><div className="page-head"><h1 className="serif">Settings</h1></div><Alert error={err} />{msg && <p className="success-note">{msg}</p>}{ro && <p className="muted">Only the owner can change settings.</p>}
+    <div className="page settings-page"><div className="page-head"><h1 className="serif">Settings</h1></div><Alert error={err} />{msg && <p className="success-note">{msg}</p>}{ro && <p className="muted">{isDemo ? 'Settings are view-only in the public demo.' : 'Only the owner can change settings.'}</p>}
       <form className="card settings-form" onSubmit={save}><fieldset disabled={ro}>
         <h3>Restaurant &amp; receipts</h3>
         <div className="settings-grid">

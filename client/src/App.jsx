@@ -43,7 +43,7 @@ export const NAV = [
   { to: '/settings', label: 'Settings', icon: 'Settings', roles: M, el: 'settings' },
 ];
 export default function App() {
-  const { loading, user } = useAuth();
+  const { loading, user, isDemo } = useAuth();
   const location = useLocation();
   const [splashDone, setSplashDone] = useState(() => {
     const navigationType = window.performance?.getEntriesByType?.('navigation')?.[0]?.type;
@@ -67,7 +67,7 @@ export default function App() {
       <Route path="*" element={<Login />} />
     </Routes>
   );
-  const allowed = NAV.filter((n) => n.roles.includes(user.role));
+  const allowed = NAV.filter((n) => isDemo || n.roles.includes(user.role));
   if (location.pathname === '/') return <Welcome />;
   if (location.pathname === '/login') return <Navigate to="/app" replace />;
   if (location.pathname === '/signup') return <Navigate to="/app" replace />;

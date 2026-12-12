@@ -5,6 +5,7 @@
 - [ ] MongoDB Atlas cluster with a dedicated DB user; restrict network access where possible; enable backups.
 - [ ] HTTPS only (cookies are `Secure` in production).
 - [ ] **Do not use the demo accounts** with real data. Create a real owner with `create-owner` (below).
+- [ ] Set `DEMO_USER_ID` only when deploying a separate demo tenant/database with non-sensitive sample data. Leave it unset on production business data to disable public demo login.
 - [ ] Decide where uploaded dish photos live (see "Uploads" below).
 
 ## Create your first real owner (no demo data)
@@ -29,6 +30,7 @@ The Express server also serves the built React app, so cookies and WebSockets ar
    | `NODE_ENV` | `production` |
    | `MONGO_URI` | Atlas string |
    | `JWT_SECRET` | long random string |
+   | `DEMO_USER_ID` | ObjectId of the dedicated owner in the demo-only restaurant; omit to disable public demo login |
    | `CLIENT_URL` | `https://<your-service>.onrender.com` (your final public URL) |
 6. Health check path: `/api/health`.
 7. In Atlas *Network Access*, allow Render's outbound IPs (simplest: `0.0.0.0/0` with a strong DB password).

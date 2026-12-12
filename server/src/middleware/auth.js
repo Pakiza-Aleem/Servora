@@ -6,10 +6,20 @@ export async function auth(req, res, next) {
     const token = req.cookies?.token;
     if (!token) return res.status(401).json({ error: 'Not authenticated' });
     const p = jwt.verify(token, process.env.JWT_SECRET);
+    const isDemo = p.demo === true;
+    if (isDemo && (!process.env.DEMO_USER_ID || String(p.id) !== process.env.DEMO_USER_ID)) {
+      return res.status(401).json({ error: 'Session expired' });
+    }
     const user = await User.findById(p.id).lean();
     if (!user || !user.active) return res.status(401).json({ error: 'Account inactive' });
-    req.user = user; next();
+    req.user = user; req.isDemo = isDemo; next();
   } catch { res.status(401).json({ error: 'Session expired' }); }
+}
+export function demoReadOnly(req, res, next) {
+  if (req.isDemo && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && req.path !== '/demo/checkout') {
+    return res.status(403).json({ error: 'Demo mode is read-only' });
+  }
+  next();
 }
 export const allow = (...roles) => (req, res, next) =>
   roles.includes(req.user.role) ? next() : res.status(403).json({ error: 'Forbidden' });

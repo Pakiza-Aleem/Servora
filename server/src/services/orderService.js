@@ -36,10 +36,7 @@ async function deductStock(order) {
   }
 }
 
-export async function createOrder(user, body) {
-  const d = createSchema.parse(body);
-  const existing = await Order.findOne({ restaurant: user.restaurant, idempotencyKey: d.idempotencyKey });
-  if (existing) return existing; // duplicate submit -> same order
+async function buildOrderLines(user, d) {
   if (d.discountType !== 'none' && !['owner', 'manager'].includes(user.role)) throw httpError(403, 'Only managers can apply discounts');
   if (d.type === 'dine-in') {
     const t = d.table && (await Table.findOne({ _id: d.table, restaurant: user.restaurant }));
@@ -58,6 +55,31 @@ export async function createOrder(user, body) {
     for (const g of m.modifierGroups || []) if (g.required && !g.options.some((o) => mods.some((x) => x.name === o.name))) throw httpError(400, `${g.name} is required for ${m.name}`);
     return { menuItem: m._id, name: m.name, price: m.price + mods.reduce((s, x) => s + x.price, 0), modifiers: mods, qty: i.qty, notes: i.notes, station: m.station };
   });
+  return lines;
+}
+
+export async function previewOrder(user, body) {
+  const d = createSchema.parse(body);
+  const lines = await buildOrderLines(user, d);
+  const rest = await Restaurant.findById(user.restaurant).lean();
+  if (!rest) throw httpError(404, 'Restaurant not found');
+  const totals = calcTotals(lines, { discountType: d.discountType, discountValue: d.discountValue, taxRate: rest.taxRate });
+  return {
+    number: 'DEMO',
+    type: d.type,
+    items: lines,
+    ...totals,
+    payments: [{ method: 'demo', amount: totals.total }],
+    createdAt: new Date(),
+    simulated: true,
+  };
+}
+
+export async function createOrder(user, body) {
+  const d = createSchema.parse(body);
+  const existing = await Order.findOne({ restaurant: user.restaurant, idempotencyKey: d.idempotencyKey });
+  if (existing) return existing; // duplicate submit -> same order
+  const lines = await buildOrderLines(user, d);
   const rest = await Restaurant.findOneAndUpdate({ _id: user.restaurant }, { $inc: { orderCounter: 1 } }, { new: true });
   const totals = calcTotals(lines, { discountType: d.discountType, discountValue: d.discountValue, taxRate: rest.taxRate });
   let order;

@@ -79,6 +79,11 @@
 .auth-card .field input { width: 100%; margin-top: var(--space-1); }
 .login-signup { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: .9rem; text-align: center; }
 .login-signup a { color: var(--green-900); font-weight: 700; text-underline-offset: 3px; }
+.login-demo { margin-top: var(--space-4); text-align: center; }
+.login-demo__divider { display: block; margin-bottom: var(--space-3); color: var(--text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+.login-demo__button { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--green-900); border: 1px solid var(--gold); background: #efe2c5; }
+.login-demo__button:hover:not(:disabled) { background: #e7d4ab; }
+.login-demo p { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: .78rem; }
 @media (max-width: 600px) {
   .auth-page--welcome { min-height: 100svh; padding: .75rem; background-attachment: scroll; }
   .welcome-panel { width: 100%; min-height: calc(100svh - 1.5rem); padding: 1.5rem; border-radius: 16px; }

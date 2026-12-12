@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
-import { auth, allow } from '../middleware/auth.js';
+import { auth, allow, demoReadOnly } from '../middleware/auth.js';
 import { aiAssistantController } from '../controllers/aiAssistantController.js';
 
 const router = Router();
@@ -13,6 +13,6 @@ const assistantLimit = rateLimit({
 });
 const wrap = (handler) => (req, res, next) => Promise.resolve(handler(req, res)).catch(next);
 
-router.post('/assistant', auth, allow('owner', 'manager'), assistantLimit, wrap(aiAssistantController));
+router.post('/assistant', auth, demoReadOnly, allow('owner', 'manager'), assistantLimit, wrap(aiAssistantController));
 
 export default router;

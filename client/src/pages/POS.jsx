@@ -11,7 +11,7 @@ import '../styles/pos.css';
 const newKey = () => crypto.randomUUID();
 
 export default function POS() {
-  const { money, restaurant, user } = useAuth();
+  const { money, restaurant, user, isDemo } = useAuth();
   const dispatch = useDispatch();
   const cart = useSelector((s) => s.cart);
   const [params] = useSearchParams();
@@ -122,7 +122,7 @@ export default function POS() {
     setBusy(true);
     setErr('');
     try {
-      const { data: o } = await api.post('/orders', {
+      const body = {
         type: cart.type,
         table: cart.type === 'dine-in' ? cart.table : undefined,
         customer: cart.customer || undefined,
@@ -135,12 +135,18 @@ export default function POS() {
           notes: x.notes || undefined,
           modifiers: x.modifiers,
         })),
-      });
-      const paid = await api.post(`/orders/${o._id}/payments`, {
-        method,
-        received: method === 'cash' && received ? +received : undefined,
-      });
-      setDone(paid.data);
+      };
+      if (isDemo) {
+        const { data } = await api.post('/demo/checkout', body);
+        setDone(data);
+      } else {
+        const { data: o } = await api.post('/orders', body);
+        const paid = await api.post(`/orders/${o._id}/payments`, {
+          method,
+          received: method === 'cash' && received ? +received : undefined,
+        });
+        setDone(paid.data);
+      }
       dispatch(A.clear());
       setReceived('');
       setCartOpen(false);
@@ -155,7 +161,7 @@ export default function POS() {
   const ready =
     cart.lines.length &&
     (cart.type !== 'dine-in' || cart.table) &&
-    (method !== 'cash' || !received || +received >= t.total - 0.005);
+    (isDemo || method !== 'cash' || !received || +received >= t.total - 0.005);
 
   return (
     <div className="pos-page">
@@ -359,11 +365,12 @@ export default function POS() {
           ))}
         </div>
 
-        {method === 'card' && (
+        {isDemo && <p className="muted small">Demo checkout only — no payment is processed, and no order or stock changes are saved.</p>}
+        {!isDemo && method === 'card' && (
           <p className="muted small">Card is recorded manually. No payment provider is connected.</p>
         )}
 
-        {method === 'cash' && (
+        {!isDemo && method === 'cash' && (
           <div className="inline">
             <input
               type="number"
@@ -379,7 +386,7 @@ export default function POS() {
 
         <Alert error={err} />
         <button className="btn btn--block btn--lg" disabled={!ready || busy} onClick={checkout}>
-          {busy ? 'Processing…' : `Charge ${money(t.total)}`}
+          {busy ? (isDemo ? 'Previewing…' : 'Processing…') : isDemo ? 'Preview checkout' : `Charge ${money(t.total)}`}
         </button>
       </aside>
 

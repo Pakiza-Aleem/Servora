@@ -37,6 +37,7 @@ Edit `server/.env`:
 | `CLIENT_URL` | browser origin allowed by CORS/sockets | `http://localhost:5173` |
 | `NODE_ENV` | `development` / `production` | `development` |
 | `COOKIE_SAMESITE` | `lax` same-site, `none` for split domains | `lax` |
+| `DEMO_USER_ID` | ObjectId of a dedicated demo restaurant owner; unset disables public demo | unset |
 | `ALLOW_SEED` | production only: allow `npm run seed` (wipes DB) | unset |
 
 `client/.env`: `VITE_API_URL` stays **empty** in dev (Vite proxies `/api` and `/socket.io` to port 5000).
@@ -56,6 +57,8 @@ npm run dev:server    # terminal 1 -> http://localhost:5000/api/health
 npm run dev:client    # terminal 2 -> http://localhost:5173
 ```
 Demo logins (password `Servora@123`): `owner@`, `manager@`, `cashier@`, `kitchen@`, `waiter@` + `servora.test`.
+
+To enable public demo login locally, set `DEMO_USER_ID` in `server/.env` to the `_id` of the seeded `owner@servora.test` account (for example, look it up with `db.users.findOne({email:"owner@servora.test"}, {_id:1})` in `mongosh`). The public demo uses that owner's restaurant data, lets visitors browse all modules, and blocks writes; POS checkout only returns a simulated receipt. **Only configure this against a disposable/demo database containing non-sensitive sample data.** Never point it at a real restaurant owner or production business data.
 
 ## 7. Verify the install
 ```bash

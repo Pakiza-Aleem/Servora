@@ -5,7 +5,7 @@ import { useAuth } from '../auth.jsx';
 import { Alert, Badge } from '../components/ui.jsx';
 const ROLES = ['manager', 'cashier', 'kitchen', 'waiter'];
 export default function Team() {
-  const { user } = useAuth(); const isOwner = user.role === 'owner';
+  const { user, isDemo } = useAuth(); const isOwner = user.role === 'owner' && !isDemo;
   const [list, setList] = useState([]); const [err, setErr] = useState(''); const [act, setAct] = useState(null);
   const { register, handleSubmit, reset } = useForm({ defaultValues: { role: 'cashier' } });
   const load = () => api.get('/users').then((r) => setList(r.data)).catch((e) => setErr(errMsg(e)));

@@ -5,7 +5,7 @@ import rateLimit from 'express-rate-limit';
 import { z } from 'zod';
 import multer from 'multer';
 import { v2 as cloudinary } from 'cloudinary';
-import { auth, allow, httpError } from '../middleware/auth.js';
+import { auth, allow, demoReadOnly, httpError } from '../middleware/auth.js';
 import aiRoutes from './ai.js';
 import * as os from '../services/orderService.js';
 import { summary, fullReport, toCsv } from '../services/reportService.js';
@@ -31,14 +31,28 @@ r.post('/auth/login', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), wrap(asy
   res.cookie('token', jwt.sign({ id: u._id, restaurant: u.restaurant, role: u.role }, process.env.JWT_SECRET, { expiresIn: '12h' }), cookieOpts());
   res.json({ ok: true });
 }));
+r.post('/auth/demo', rateLimit({ windowMs: 15 * 60 * 1000, max: 20 }), wrap(async (req, res) => {
+  const id = process.env.DEMO_USER_ID;
+  if (!id || !/^[a-f\d]{24}$/i.test(id)) throw httpError(503, 'Public demo is not configured');
+  const u = await User.findOne({ _id: id, active: true, role: 'owner' });
+  if (!u) throw httpError(503, 'Public demo is not configured');
+  res.cookie('token', jwt.sign({ id: u._id, restaurant: u.restaurant, role: u.role, demo: true }, process.env.JWT_SECRET, { expiresIn: '12h' }), cookieOpts());
+  res.json({ ok: true });
+}));
 r.post('/auth/logout', (req, res) => { res.clearCookie('token', cookieOpts()); res.json({ ok: true }); });
 r.get('/auth/me', auth, wrap(async (req, res) => {
   const restaurant = await Restaurant.findById(req.user.restaurant).lean();
-  res.json({ user: { id: req.user._id, name: req.user.name, email: req.user.email, role: req.user.role }, restaurant });
+  res.json({ user: { id: req.user._id, name: req.user.name, email: req.user.email, role: req.user.role }, restaurant, isDemo: req.isDemo });
 }));
 
 r.use('/ai', aiRoutes);
 r.use(auth);
+r.use(demoReadOnly);
+
+r.post('/demo/checkout', (req, res, next) => {
+  if (!req.isDemo) return res.status(403).json({ error: 'Demo mode required' });
+  next();
+}, wrap(async (req, res) => res.json(await os.previewOrder(req.user, req.body))));
 
 // ---- Dashboard
 r.get('/dashboard/summary', allow(...MGR), wrap(async (req, res) => {

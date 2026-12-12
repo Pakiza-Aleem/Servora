@@ -15,7 +15,8 @@ export function Receipt({ order, restaurant, money, onClose }) {
         {order.discount > 0 && <div className="row"><span>Discount</span><span>−{money(order.discount)}</span></div>}
         <div className="row"><span>Tax ({restaurant.taxRate}%)</span><span>{money(order.tax)}</span></div>
         <div className="row row--total"><span>Total</span><span>{money(order.total)}</span></div>
-        <div className="row muted"><span>Paid</span><span>{money(paid)}</span></div>
+        <div className="row muted"><span>{order.simulated ? 'Simulation' : 'Paid'}</span><span>{money(paid)}</span></div>
+        {order.simulated && <p className="center muted small">Demo only — no order was saved and no payment was taken.</p>}
         <p className="center muted">{restaurant.receiptFooter}</p>
         <div className="modal__actions no-print"><button className="btn" onClick={() => window.print()}>Print</button><button className="btn btn--ghost" onClick={onClose}>Close</button></div>
       </div>
