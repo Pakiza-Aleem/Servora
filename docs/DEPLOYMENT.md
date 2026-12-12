@@ -38,7 +38,7 @@ The Express server also serves the built React app, so cookies and WebSockets ar
 Railway, Fly.io and similar hosts work the same way (same build/start commands).
 
 ## Option B: split hosting (client on Vercel/Netlify, API on Render)
-**API (Render):** build `npm --prefix server install`, start `npm --prefix server start`. Env: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL=https://your-client.app`, `COOKIE_SAMESITE=none`.
+**API (Render):** build `npm --prefix server install`, start `npm --prefix server start`. Env: `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL=https://your-client.app`, `COOKIE_SAMESITE=none`, and `DEMO_USER_ID` set to the demo-only tenant's owner ObjectId (omit to disable public demo login).
 **Client (Vercel/Netlify):** root `client`, build `npm install --include=dev && npm run build`, output `dist`. Env at build time: `VITE_API_URL=https://your-api.onrender.com`.
 Add an SPA rewrite: Netlify `_redirects` -> `/* /index.html 200`; Vercel `vercel.json` -> `{"rewrites":[{"source":"/(.*)","destination":"/index.html"}]}`.
 Cross-site cookies need HTTPS on both sides, and some browsers block third-party cookies; if login loops, use Option A or put both under one parent domain.

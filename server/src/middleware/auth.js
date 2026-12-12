@@ -6,8 +6,9 @@ export async function auth(req, res, next) {
     const token = req.cookies?.token;
     if (!token) return res.status(401).json({ error: 'Not authenticated' });
     const p = jwt.verify(token, process.env.JWT_SECRET);
-    const isDemo = p.demo === true;
-    if (isDemo && (!process.env.DEMO_USER_ID || String(p.id) !== process.env.DEMO_USER_ID)) {
+    const hasDemoClaim = p.demo === true;
+    const isDemo = hasDemoClaim && !!process.env.DEMO_USER_ID && String(p.demoOwner || p.id) === process.env.DEMO_USER_ID;
+    if (hasDemoClaim && !isDemo) {
       return res.status(401).json({ error: 'Session expired' });
     }
     const user = await User.findById(p.id).lean();

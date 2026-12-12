@@ -7,8 +7,8 @@ import { Alert, Empty } from '../components/ui.jsx';
 import '../styles/reports.css';
 const Chart = ({ data, x, children }) => (data.length ? <div className="chart-box"><ResponsiveContainer width="100%" height="100%"><BarChart data={data}><CartesianGrid stroke="#E2E5DF" vertical={false} /><XAxis dataKey={x} /><YAxis width={56} /><Tooltip />{children}</BarChart></ResponsiveContainer></div> : <Empty title="No data for this range" />);
 export default function Reports() {
-  const { money } = useAuth();
-  const [range, setRange] = useState('7d'); const [custom, setCustom] = useState({ from: '', to: '' }); const [d, setD] = useState(null); const [err, setErr] = useState('');
+  const { money, isDemo } = useAuth();
+  const [range, setRange] = useState(isDemo ? 'demo' : '7d'); const [custom, setCustom] = useState({ from: '', to: '' }); const [d, setD] = useState(null); const [err, setErr] = useState('');
   const params = range === 'custom' ? { from: custom.from, to: custom.to ? custom.to + 'T23:59:59' : '' } : { range };
   const load = () => { setD(null); api.get('/reports/summary', { params }).then((r) => setD(r.data)).catch((e) => setErr(errMsg(e))); };
   useEffect(() => { if (range !== 'custom') load(); }, [range]); // eslint-disable-line
@@ -19,7 +19,7 @@ export default function Reports() {
   const Bar1 = <Bar dataKey="total" fill="#183D32" radius={[3, 3, 0, 0]} />;
   return (
     <div className="page reports-page"><div className="page-head"><h1 className="serif">Reports</h1>
-      <div className="inline"><select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Range"><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom</option></select>
+      <div className="inline"><select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Range">{isDemo && <option value="demo">All demo data</option>}<option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="custom">Custom</option></select>
         {range === 'custom' && <><input type="date" value={custom.from} onChange={(e) => setCustom({ ...custom, from: e.target.value })} aria-label="From" /><input type="date" value={custom.to} onChange={(e) => setCustom({ ...custom, to: e.target.value })} aria-label="To" /><button className="btn" onClick={load} disabled={!custom.from}>Apply</button></>}</div></div>
       <Alert error={err} />{!d && !err && <Empty title="Loading…" />}
       {d && <>

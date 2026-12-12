@@ -5,14 +5,14 @@ import { useAuth } from '../auth.jsx';
 import { Alert, Empty } from '../components/ui.jsx';
 import '../styles/dashboard.css';
 export default function Dashboard() {
-  const { money } = useAuth();
-  const [range, setRange] = useState('7d'); const [d, setD] = useState(null); const [err, setErr] = useState('');
+  const { money, isDemo } = useAuth();
+  const [range, setRange] = useState(isDemo ? 'demo' : '7d'); const [d, setD] = useState(null); const [err, setErr] = useState('');
   useEffect(() => { setD(null); api.get('/dashboard/summary', { params: { range } }).then((r) => setD(r.data)).catch((e) => setErr(errMsg(e))); }, [range]);
   const stats = d && [['Net sales', money(d.netSales), 'Excl. tax, after refunds'], ['Gross revenue', money(d.grossRevenue), `${d.paidOrders} paid orders`], ['Avg order value', money(d.avgOrderValue)], ['Refunds', money(d.refunds)], ['Tax collected', money(d.tax)], ['Table occupancy', `${d.occupancy.occupied}/${d.occupancy.total}`]];
   return (
     <div className="page dashboard-page">
       <div className="page-head"><h1 className="serif">Overview</h1>
-        <select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range"><option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div>
+        <select value={range} onChange={(e) => setRange(e.target.value)} aria-label="Date range">{isDemo && <option value="demo">All demo data</option>}<option value="today">Today</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select></div>
       <Alert error={err} />
       {!d && !err && <Empty title="Loading…" />}
       {d && <>

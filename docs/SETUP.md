@@ -58,7 +58,7 @@ npm run dev:client    # terminal 2 -> http://localhost:5173
 ```
 Demo logins (password `Servora@123`): `owner@`, `manager@`, `cashier@`, `kitchen@`, `waiter@` + `servora.test`.
 
-To enable public demo login locally, set `DEMO_USER_ID` in `server/.env` to the `_id` of the seeded `owner@servora.test` account (for example, look it up with `db.users.findOne({email:"owner@servora.test"}, {_id:1})` in `mongosh`). The public demo uses that owner's restaurant data, lets visitors browse all modules, and blocks writes; POS checkout only returns a simulated receipt. **Only configure this against a disposable/demo database containing non-sensitive sample data.** Never point it at a real restaurant owner or production business data.
+To enable public demo login locally, set `DEMO_USER_ID` in `server/.env` to the `_id` of the seeded `owner@servora.test` account (for example, look it up with `db.users.findOne({email:"owner@servora.test"}, {_id:1})` in `mongosh`). Restart the API after changing the value. The public demo uses that owner's restaurant data, lets visitors browse all modules, and blocks writes; POS checkout only returns a simulated receipt. Password logins for accounts in the configured demo restaurant also receive read-only demo sessions. **Only configure this against a disposable/demo database containing non-sensitive sample data.** Never point it at a real restaurant owner or production business data.
 
 ## 7. Verify the install
 ```bash

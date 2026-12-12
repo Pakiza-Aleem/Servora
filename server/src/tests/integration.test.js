@@ -10,7 +10,7 @@ const M = await import('../models.js');
 const svc = await import('../services/orderService.js');
 const { buildBusinessSnapshot } = await import('../services/aiBusinessDataService.js');
 const { app } = await import('../app.js');
-let mongod, server, base; const u = {}; let item, flour;
+let mongod, server, base; const u = {}; let item, flour, regularOwner;
 before(async () => {
   mongod = await MongoMemoryServer.create(); await mongoose.connect(mongod.getUri()); await M.Order.init();
   const rest = await M.Restaurant.create({ name: 'T', taxRate: 10 });
@@ -19,6 +19,8 @@ before(async () => {
   item = await M.MenuItem.create({ restaurant: rest._id, name: 'Pizza', price: 1000, category: cat._id, recipe: [{ ingredient: flour._id, qty: 0.5 }] });
   const hash = await bcrypt.hash('pw123456', 4);
   for (const role of ['owner', 'manager', 'cashier', 'kitchen']) u[role] = await M.User.create({ restaurant: rest._id, name: role, role, email: `${role}@t.io`, passwordHash: hash });
+  const regularRestaurant = await M.Restaurant.create({ name: 'Regular tenant' });
+  regularOwner = await M.User.create({ restaurant: regularRestaurant._id, name: 'Regular owner', role: 'owner', email: 'regular@t.io', passwordHash: hash });
   process.env.DEMO_USER_ID = String(u.owner._id);
   server = app.listen(0); base = `http://127.0.0.1:${server.address().port}`;
 });
@@ -79,6 +81,8 @@ test('public demo is read-only and checkout previews do not persist data', async
     body: JSON.stringify(body),
   });
 
+  const reportOrder = await svc.createOrder(u.cashier, body('demo-report-sample'));
+  await svc.addPayment(u.cashier, reportOrder._id, { method: 'cash', received: reportOrder.total });
   const me = await (await get('/auth/me')).json();
   assert.equal(me.isDemo, true);
   for (const path of [
@@ -87,6 +91,12 @@ test('public demo is read-only and checkout previews do not persist data', async
   ]) {
     assert.equal((await get(path)).status, 200, `expected demo GET ${path} to succeed`);
   }
+  const overview = await (await get('/dashboard/summary?range=demo')).json();
+  const reports = await (await get('/reports/summary?range=demo')).json();
+  assert.ok(overview.paidOrders > 0);
+  assert.ok(overview.sales.length > 0);
+  assert.ok(reports.orders > 0);
+  assert.ok(reports.sales.length > 0);
   assert.equal((await post('/orders', body('demo-write-denied'))).status, 403);
   assert.equal((await post(`/inventory/${flour._id}/stock-movements`, { type: 'receive', qty: 5, reason: 'demo' })).status, 403);
   assert.equal((await patch('/settings', { name: 'Changed by demo' })).status, 403);
@@ -116,7 +126,23 @@ test('public demo is read-only and checkout previews do not persist data', async
     assert.equal(response.status, 200);
     return response.headers.get('set-cookie').split(';')[0];
   })();
-  assert.equal((await fetch(`${base}/api/demo/checkout`, { method: 'POST', headers: { cookie: regularCookie, 'content-type': 'application/json' }, body: JSON.stringify(body('not-demo-preview')) })).status, 403);
+  const ownerMe = await (await fetch(`${base}/api/auth/me`, { headers: { cookie: regularCookie } })).json();
+  assert.equal(ownerMe.isDemo, true);
+  assert.equal((await fetch(`${base}/api/demo/checkout`, { method: 'POST', headers: { cookie: regularCookie, 'content-type': 'application/json' }, body: JSON.stringify(body('not-demo-preview')) })).status, 200);
+
+  const standardLogin = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email: regularOwner.email, password: 'pw123456' }),
+  });
+  assert.equal(standardLogin.status, 200);
+  const standardCookie = standardLogin.headers.get('set-cookie').split(';')[0];
+  assert.equal((await (await fetch(`${base}/api/auth/me`, { headers: { cookie: standardCookie } })).json()).isDemo, false);
+  assert.equal((await fetch(`${base}/api/tables`, {
+    method: 'POST',
+    headers: { cookie: standardCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ number: 1, seats: 4 }),
+  })).status, 201);
 });
 test('AI business snapshot summarizes sales and stock from MongoDB', async () => {
   const restaurant = await M.Restaurant.create({ name: 'AI Snapshot', taxRate: 0 });

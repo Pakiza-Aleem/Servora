@@ -11,7 +11,7 @@
     var(--green-900);
 }
 .welcome-panel {
-  width: min(88vw, 860px);
+  width: min(94vw, 1120px);
   min-height: min(68vh, 520px);
   display: flex;
   flex-direction: column;
@@ -25,18 +25,18 @@
   backdrop-filter: blur(7px);
 }
 .auth-hero__brand { letter-spacing: .25em; color: var(--gold); text-decoration: none; }
-.welcome-panel__content { width: min(100%, 540px); padding: clamp(1.25rem, 3vh, 2.25rem) 0; }
+.welcome-panel__content { width: min(100%, 980px); padding: clamp(.5rem, 1.3vh, 1rem) 0; }
 .welcome-eyebrow { margin: 0 0 var(--space-3); color: #e4c88f; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; }
-.welcome-panel h1 { margin: 0; font-size: clamp(2.8rem, 5vw, 4.6rem); line-height: 1.04; text-wrap: balance; }
-.welcome-copy { max-width: 420px; margin: var(--space-4) 0 var(--space-5); color: rgba(255, 255, 255, .82); font-size: 1.05rem; line-height: 1.7; }
+.welcome-panel h1 { margin: 0; font-size: clamp(2.8rem, 4.2vw, 4rem); line-height: 1.02; text-wrap: balance; }
+.welcome-copy { max-width: 620px; margin: var(--space-2) 0 var(--space-3); color: rgba(255, 255, 255, .82); font-size: 1rem; line-height: 1.5; }
 .welcome-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
 .welcome-action {
   min-width: 0;
-  min-height: 76px;
+  min-height: 70px;
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
+  padding: .85rem 1.1rem;
   color: var(--cream);
   text-decoration: none;
   border: 1px solid rgba(255, 255, 255, .24);
@@ -52,6 +52,17 @@
 .welcome-action small { color: var(--text-muted); font-size: .78rem; }
 .welcome-action:not(.welcome-action--primary) small { color: rgba(255, 255, 255, .7); }
 .welcome-action__arrow { flex: 0 0 auto; }
+.welcome-demo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .85fr); align-items: center; gap: var(--space-3) var(--space-4); margin-top: var(--space-3); padding: var(--space-4); border: 1px solid rgba(228, 200, 143, .68); border-radius: 14px; background: rgba(10, 30, 24, .62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.welcome-demo__copy { min-width: 0; }
+.welcome-demo__copy .welcome-eyebrow { margin-bottom: var(--space-1); font-size: .66rem; }
+.welcome-demo__copy > strong { color: var(--cream); font-family: var(--font-serif); font-size: 1.15rem; }
+.welcome-demo__copy > p:last-child { margin: var(--space-1) 0 0; color: rgba(255, 255, 255, .9); font-size: .9rem; line-height: 1.5; }
+.welcome-action--demo { width: 100%; min-width: 0; min-height: 78px; color: var(--green-900); border-color: rgba(228, 200, 143, .98); background: linear-gradient(115deg, #f7f0df, #e8d4a9); box-shadow: 0 8px 24px rgba(8, 24, 19, .16); cursor: pointer; font: inherit; text-align: left; }
+.welcome-action--demo strong { font-size: 1.08rem; }
+.welcome-demo .welcome-action--demo small { color: #355a49; }
+.welcome-action--demo:hover:not(:disabled) { background: linear-gradient(115deg, #fff, #f1e4c8); box-shadow: 0 10px 28px rgba(8, 24, 19, .22); }
+.welcome-action--demo:disabled { cursor: wait; opacity: .8; }
+.welcome-demo > .alert { grid-column: 1 / -1; margin: 0; background: rgba(98, 34, 30, .94); color: #fff; border-color: rgba(255, 211, 199, .8); }
 .welcome-footer { margin: clamp(1rem, 2.5vh, 2rem) 0 0; color: rgba(255, 255, 255, .68); font-family: var(--font-serif); font-size: 1.05rem; font-style: italic; }
 .signup-panel { align-items: flex-start; }
 .signup-info { width: min(100%, 490px); align-self: center; padding: 2rem 0; }
@@ -79,19 +90,58 @@
 .auth-card .field input { width: 100%; margin-top: var(--space-1); }
 .login-signup { margin: var(--space-4) 0 0; color: var(--text-muted); font-size: .9rem; text-align: center; }
 .login-signup a { color: var(--green-900); font-weight: 700; text-underline-offset: 3px; }
-.login-demo { margin-top: var(--space-4); text-align: center; }
-.login-demo__divider { display: block; margin-bottom: var(--space-3); color: var(--text-muted); font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
-.login-demo__button { display: flex; align-items: center; justify-content: center; gap: var(--space-2); color: var(--green-900); border: 1px solid var(--gold); background: #efe2c5; }
-.login-demo__button:hover:not(:disabled) { background: #e7d4ab; }
-.login-demo p { margin: var(--space-2) 0 0; color: var(--text-muted); font-size: .78rem; }
 @media (max-width: 600px) {
   .auth-page--welcome { min-height: 100svh; padding: .75rem; background-attachment: scroll; }
-  .welcome-panel { width: 100%; min-height: calc(100svh - 1.5rem); padding: 1.5rem; border-radius: 16px; }
-  .welcome-panel__content { padding: 2rem 0; }
-  .welcome-panel h1 { font-size: clamp(2.7rem, 12vw, 4rem); }
-  .welcome-copy { font-size: .95rem; }
-  .welcome-actions { grid-template-columns: 1fr; }
-  .welcome-action { min-height: 68px; }
+  .welcome-panel { width: 100%; min-height: 0; padding: 1.1rem; border-radius: 16px; }
+  .welcome-panel__content { padding: .5rem 0; }
+  .welcome-panel h1 { font-size: clamp(2rem, 8vw, 3rem); }
+  .welcome-copy { margin: .65rem 0 .9rem; font-size: .9rem; line-height: 1.45; }
+  .welcome-eyebrow { margin-bottom: .45rem; }
+  .welcome-actions { grid-template-columns: 1fr; gap: .55rem; }
+  .welcome-action { min-height: 60px; padding: .7rem .85rem; }
+  .welcome-demo { grid-template-columns: minmax(0, 1fr); }
+  .welcome-demo { gap: .6rem; margin-top: .75rem; padding: .8rem; }
+  .welcome-demo__copy > p:last-child { font-size: .82rem; }
+  .welcome-demo .welcome-action { min-height: 64px; }
+  .welcome-footer { margin-top: .65rem; font-size: .95rem; }
   .auth-card { margin: 2rem 0; }
   .signup-info h1 { font-size: clamp(2.5rem, 10vw, 3.5rem); }
+}
+@media (max-height: 720px) and (min-width: 601px) {
+  .auth-page--welcome { padding: .75rem; }
+  .welcome-panel { min-height: 0; padding: .8rem clamp(1.25rem, 3vw, 2rem); }
+  .welcome-panel__content { padding: 0; }
+  .welcome-panel h1 { font-size: clamp(2rem, 4vw, 3.2rem); }
+  .welcome-copy { margin: .4rem 0 .65rem; font-size: .92rem; }
+  .welcome-action { min-height: 60px; padding: .65rem .85rem; }
+  .welcome-demo { margin-top: .6rem; padding: .65rem; gap: .5rem .75rem; }
+  .welcome-demo__copy > p:last-child { font-size: .8rem; }
+  .welcome-action--demo { min-height: 64px; }
+  .welcome-footer { margin-top: .5rem; font-size: .9rem; }
+}
+@media (max-height: 720px) and (max-width: 600px) {
+  .auth-page--welcome { padding: .5rem; }
+  .welcome-panel { padding: .85rem; }
+  .welcome-panel__content { padding: .25rem 0; }
+  .welcome-panel h1 { font-size: clamp(1.8rem, 7vw, 2.4rem); }
+  .welcome-copy { margin: .4rem 0 .6rem; font-size: .84rem; }
+  .welcome-actions { gap: .45rem; }
+  .welcome-action { min-height: 52px; padding: .55rem .7rem; }
+  .welcome-demo { gap: .45rem; margin-top: .55rem; padding: .65rem; }
+  .welcome-demo__copy > p:last-child { font-size: .78rem; }
+  .welcome-demo .welcome-action { min-height: 56px; }
+  .welcome-footer { margin-top: .45rem; font-size: .88rem; }
+}
+@media (max-height: 600px) and (max-width: 600px) {
+  .auth-page--welcome { padding: .4rem; }
+  .welcome-panel { padding: .7rem; }
+  .welcome-panel__content { padding: .3rem 0; }
+  .welcome-panel h1 { font-size: 2rem; }
+  .welcome-copy { margin: .4rem 0 .6rem; }
+  .welcome-actions { gap: .4rem; }
+  .welcome-action { min-height: 50px; padding: .55rem .7rem; }
+  .welcome-demo { gap: .4rem; margin-top: .55rem; padding: .6rem; }
+  .welcome-demo__copy > p:last-child { font-size: .76rem; line-height: 1.35; }
+  .welcome-demo .welcome-action { min-height: 54px; }
+  .welcome-footer { display: none; }
 }
