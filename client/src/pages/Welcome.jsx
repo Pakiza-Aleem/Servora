@@ -42,7 +42,7 @@ export default function Welcome({ onContinue = () => {} }) {
           <div className="welcome-actions">
             <Link className="welcome-action welcome-action--primary" to={user ? '/app' : '/login'} onClick={onContinue}>
               <KeyRound size={19} />
-              <span><strong>{user ? 'Open Servora' : 'Log in'}</strong><small>{user ? 'Go to your workspace' : 'Access your restaurant'}</small></span>
+              <span><strong>{user ? 'Open your workspace' : 'Log in'}</strong><small>{user ? 'Already signed in' : 'Access your restaurant'}</small></span>
               <ArrowRight className="welcome-action__arrow" size={18} />
             </Link>
             <Link className="welcome-action" to="/signup" onClick={onContinue}>
@@ -51,19 +51,19 @@ export default function Welcome({ onContinue = () => {} }) {
               <ArrowRight className="welcome-action__arrow" size={18} />
             </Link>
           </div>
-          {!user && <section className="welcome-demo">
+          <section className="welcome-demo">
             <div className="welcome-demo__copy">
-              <p className="welcome-eyebrow">Prefer to look around?</p>
-              <strong>Explore the sample workspace</strong>
-              <p>Explore the dashboard and restaurant tools with sample data. The demo is read-only, and checkout is simulated.</p>
+              <p className="welcome-eyebrow">Personal project</p>
+              <strong>Explore Servora POS</strong>
+              <p>This is my personal restaurant POS project. Use the demo to explore its POS and other features with sample data. It’s read-only, so you can’t change the original data; checkout is simulated.</p>
             </div>
             <button className="welcome-action welcome-action--demo" type="button" disabled={demoBusy} onClick={exploreDemo}>
               <Sparkles size={19} />
-              <span><strong>{demoBusy ? 'Opening demo…' : 'Explore the demo'}</strong><small>Sample data · read-only</small></span>
+              <span><strong>{demoBusy ? 'Opening demo…' : 'Explore the POS demo'}</strong><small>Sample data · read-only</small></span>
               <ArrowRight className="welcome-action__arrow" size={18} />
             </button>
             <Alert error={demoError} />
-          </section>}
+          </section>
         </div>
       </section>
     </main>
