@@ -24,15 +24,21 @@ export default function Welcome({ onContinue = () => {} }) {
     }
   };
   return (
-    <main className="auth-page auth-page--welcome">
-      <section className="welcome-panel">
+    <main className="auth-page auth-page--welcome auth-page--welcome-home">
+      <section className="welcome-visual">
         <span className="brand__word auth-hero__brand">SERVORA</span>
+        <div className="welcome-visual__content">
+          <p className="welcome-eyebrow">Restaurant management platform</p>
+          <h1 className="serif">Run service with confidence.</h1>
+          <p>Bring orders, tables, menu, inventory, and sales together in one clear workspace.</p>
+        </div>
+        <p className="welcome-visual__footer">Made for gracious service.</p>
+      </section>
+      <section className="welcome-panel">
         <div className="welcome-panel__content">
-          <p className="welcome-eyebrow">A better way to host</p>
-          <h1 className="serif">Make every service memorable.</h1>
-          <p className="welcome-copy">
-            Thoughtful tools for the people who make every meal feel special.
-          </p>
+          <p className="welcome-eyebrow">Get started</p>
+          <h2 className="welcome-start__title">Welcome to Servora</h2>
+          <p className="welcome-start__copy">Access your restaurant workspace or explore the sample demo.</p>
           <div className="welcome-actions">
             <Link className="welcome-action welcome-action--primary" to={user ? '/app' : '/login'} onClick={onContinue}>
               <KeyRound size={19} />
@@ -41,25 +47,24 @@ export default function Welcome({ onContinue = () => {} }) {
             </Link>
             <Link className="welcome-action" to="/signup" onClick={onContinue}>
               <UserPlus size={19} />
-              <span><strong>Sign up</strong><small>Get access to Servora</small></span>
+              <span><strong>Join your team</strong><small>Ask your owner to create an account</small></span>
               <ArrowRight className="welcome-action__arrow" size={18} />
             </Link>
           </div>
           {!user && <section className="welcome-demo">
             <div className="welcome-demo__copy">
-              <p className="welcome-eyebrow">Personal project</p>
-              <strong>Explore Servora POS</strong>
-              <p>Personal project demo showcasing Servora POS features, dashboard, and reports with sample data. Checkout is simulated.</p>
+              <p className="welcome-eyebrow">Prefer to look around?</p>
+              <strong>Explore the sample workspace</strong>
+              <p>Explore the dashboard and restaurant tools with sample data. The demo is read-only, and checkout is simulated.</p>
             </div>
             <button className="welcome-action welcome-action--demo" type="button" disabled={demoBusy} onClick={exploreDemo}>
               <Sparkles size={19} />
-              <span><strong>{demoBusy ? 'Opening demo…' : 'Explore Live Demo'}</strong><small>Read-only demo</small></span>
+              <span><strong>{demoBusy ? 'Opening demo…' : 'Explore the demo'}</strong><small>Sample data · read-only</small></span>
               <ArrowRight className="welcome-action__arrow" size={18} />
             </button>
             <Alert error={demoError} />
           </section>}
         </div>
-        <p className="welcome-footer">Made for gracious service.</p>
       </section>
     </main>
   );
@@ -75,8 +80,7 @@ export function SignupInfo() {
           <p className="welcome-eyebrow">Join your team</p>
           <h1 className="serif">Your owner will<br />get you started.</h1>
           <p className="welcome-copy">
-            Servora accounts are created by your restaurant owner, who assigns your role and login credentials.
-            Ask your owner to set up your account.
+            Your restaurant owner creates your account and assigns your role. Ask them for your login details to get started.
           </p>
           <Link className="welcome-action welcome-action--primary" to="/login">
             <KeyRound size={19} />
